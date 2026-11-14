@@ -1,0 +1,11 @@
+bin/
+obj/
+node_modules/
+dist/
+artifacts/
+TestResults/
+.vs/
+.idea/
+*.user
+*.tsbuildinfo
+.env
