@@ -4,6 +4,7 @@
     <Project Path="src/Atelier.Core/Atelier.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Atelier.Api.Tests/Atelier.Api.Tests.csproj" />
     <Project Path="tests/Atelier.Core.Tests/Atelier.Core.Tests.csproj" />
   </Folder>
 </Solution>
