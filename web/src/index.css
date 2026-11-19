@@ -1,3 +1,99 @@
-:root { font-family: system-ui, sans-serif; line-height: 1.5; color-scheme: light dark; }
+:root {
+  --paper: #f4f1ea;
+  --sheet: #fffdf8;
+  --ink: #26221c;
+  --soft: #675f53;
+  --line: #d8d0c1;
+  --accent: #1f5c57;
+  --error: #a3301c;
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 1rem/1.5 system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }
-main { max-width: 60rem; margin: 0 auto; padding: 2rem 1rem; }
+h1, p, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
+fieldset { min-width: 0; border: 0; }
+ol { list-style: none; }
+
+header, main { max-width: 1320px; margin-inline: auto; padding-inline: 24px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding-block: 28px 24px; }
+h1 { font: 700 1.875rem/1.2 Georgia, serif; }
+header p { color: var(--soft); }
+
+main { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); align-items: start; gap: 40px; padding-bottom: 64px; }
+form { display: grid; gap: 28px; }
+legend { margin-bottom: 10px; padding: 0; font-size: 1.125rem; font-weight: 600; }
+
+.fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.field span { display: block; color: var(--soft); font-size: .8125rem; }
+input:not([type='checkbox']) {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--sheet);
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+input[aria-invalid='true'] { border-color: var(--error); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.parts li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 80px 80px 60px 32px;
+  align-items: end;
+  gap: 4px 8px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+.mark { display: grid; place-items: center; height: 40px; border-radius: 5px; background: var(--tone); font-weight: 700; }
+.check { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; justify-self: start; min-height: 28px; color: var(--soft); font-size: .875rem; }
+.check input { width: 16px; height: 16px; accent-color: var(--accent); }
+.remove { grid-row: 1; grid-column: 6; height: 40px; border: 0; background: none; color: var(--soft); font-size: 1.375rem; cursor: pointer; }
+.remove:hover { color: var(--error); }
+.parts .error { grid-column: 2 / -1; }
+.add { width: 100%; min-height: 44px; border: 1px dashed var(--accent); border-radius: 5px; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.add:hover { background: var(--sheet); }
+.error { color: var(--error); font-size: .9375rem; }
+
+.summary { display: flex; flex-wrap: wrap; gap: 8px 40px; margin-bottom: 20px; }
+.summary dt { color: var(--soft); font-size: .875rem; }
+.summary dd { font-size: 1.5rem; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+
+.panel { margin-bottom: 28px; }
+.panel figcaption { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: 600; }
+.panel figcaption span { color: var(--soft); font-weight: 400; }
+.panel svg { display: block; width: 100%; max-height: 80vh; outline: 1px solid var(--ink); }
+.waste { fill: #ebe5d8; }
+.waste__line { stroke: #d3cab8; }
+.part rect { fill: var(--tone); stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.part text { fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+.part__letter { font-weight: 700; }
+.note { color: var(--soft); font-size: .875rem; }
+
+.tone-0 { --tone: #e3b98a; }
+.tone-1 { --tone: #a9c9b8; }
+.tone-2 { --tone: #e9d48c; }
+.tone-3 { --tone: #b5c4dc; }
+.tone-4 { --tone: #dda596; }
+.tone-5 { --tone: #cdb9d6; }
+
+@media (max-width: 940px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+  /* Too small to read: the letter refers to the list */
+  .part__size { display: none; }
+  header, main { padding-inline: 16px; }
+  .parts li { grid-template-columns: 32px repeat(3, minmax(0, 1fr)) 32px; }
+  .field--name { grid-column: 2 / 5; }
+  .remove { grid-column: 5; }
+  .parts .field:nth-of-type(2) { grid-column: 2; }
+  .summary { gap: 8px 28px; }
+  .summary dd { font-size: 1.25rem; }
+}
