@@ -4,20 +4,35 @@
 
 **A cut list optimizer for woodworkers.** Enter your panels and your parts, and get a cutting plan that wastes as little wood as possible.
 
-> Early stage: the project is set up, the optimizer is not written yet.
+![The form with the parts on the left, the cutting plan of two panels on the right](docs/plan.png)
 
 I was a cabinetmaker before becoming a software engineer. Planning cuts by hand takes time and wastes material: this project starts from that real need.
 
+## What it takes into account
+
+- **The blade**: each cut turns about 3 mm of wood into sawdust. Ignore it, and the last part is too small.
+- **The wood grain**: a door must follow it, so it cannot be turned to fill a gap.
+- **The saw**: a panel saw only cuts straight, from edge to edge. A plan that needs an L-shaped cut is useless.
+- **The offcuts**: with the same number of panels, it prefers the plan that leaves the biggest piece to use again.
+
+## How it works
+
+Finding the best plan for sure is an NP-hard problem: the time needed explodes with the number of parts. Atelier takes a faster road:
+
+1. Sort the parts, biggest first.
+2. Place each one in the corner of a free area, then split what is left with a full straight cut.
+3. Do it again with 32 combinations of strategies (which part first, where, which cut), and keep the best plan.
+
+On random lists of 200 parts, this takes less than 0.2 s and uses on average 0.6 panel more than the theoretical minimum, which assumes no waste at all.
+
+The tests do not only check known cases: they generate 50 random lists, and verify that each plan can really be sawn, blade included.
+
 ## Roadmap
 
-**Version 1: a plan on screen**
-- [x] Parts and panels, with wood grain (a part that cannot be rotated)
-- [ ] Place rectangular parts on identical panels, taking the saw blade width (kerf) into account
-- [ ] Only allow plans a panel saw can do: straight cuts, edge to edge (guillotine cuts)
-- [ ] `POST /api/plans`: parts in, cutting plan and waste rate out
-- [ ] Enter parts and see the plan drawn in SVG
-
-**Later**
+- [x] **Version 1**: one panel size, rectangular parts, plan on screen
+- [ ] Trim the panel edges before cutting
+- [ ] Order of the cuts, step by step
+- [ ] Edge banding: remove its thickness from the parts
 - [ ] Several panel sizes, and reuse of offcuts
 - [ ] PDF export for the workshop
 - [ ] `docker compose up` and an online demo
