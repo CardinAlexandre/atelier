@@ -28,6 +28,14 @@ export function PanelView({ panel, placements, parts, title }: Props) {
           <pattern id="waste" width={unit} height={unit} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line y2={unit} className="waste__line" strokeWidth={unit / 3} />
           </pattern>
+          <pattern id="grain" width={unit * 40} height={unit * 5} patternUnits="userSpaceOnUse">
+            <path
+              d="M0 1q10 1 20 0t20 0M0 3.2q10-.8 20 0t20 0"
+              transform={`scale(${unit})`}
+              className="grain"
+              strokeWidth={0.12}
+            />
+          </pattern>
         </defs>
         <rect width={panel.length} height={panel.width} className="waste" />
         <rect width={panel.length} height={panel.width} fill="url(#waste)" />
@@ -39,6 +47,7 @@ export function PanelView({ panel, placements, parts, title }: Props) {
             <g key={index} className={`part tone-${part % TONES}`}>
               <title>{`${letter(part)} ${name}: ${size} mm`}</title>
               <rect x={area.x} y={area.y} width={area.length} height={area.width} />
+              <rect x={area.x} y={area.y} width={area.length} height={area.width} style={{ fill: 'url(#grain)' }} />
               <text
                 x={area.x + area.length / 2}
                 y={area.y + area.width / 2 - (showSize ? unit * 1.2 : 0)}
