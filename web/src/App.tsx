@@ -3,6 +3,7 @@ import { fetchPlan, type Panel, type Part, type PlanResult } from './api'
 import { NumberField } from './NumberField'
 import { PanelView } from './PanelView'
 import { PartRow } from './PartRow'
+import { useTheme } from './useTheme'
 
 type Row = Part & { id: number }
 
@@ -16,6 +17,7 @@ const EXAMPLE: Row[] = [
 ]
 
 export default function App() {
+  const { theme, toggle } = useTheme()
   const [panel, setPanel] = useState<Panel>({ length: 2500, width: 1250 })
   const [kerf, setKerf] = useState(3.2)
   const [rows, setRows] = useState<Row[]>(EXAMPLE)
@@ -62,6 +64,11 @@ export default function App() {
         <div className="wrap">
           <h1>Atelier</h1>
           <p>Cutting plans for woodworkers</p>
+          <div className="settings">
+            <button type="button" onClick={toggle}>
+              {theme === 'dark' ? 'Light theme' : 'Dark theme'}
+            </button>
+          </div>
         </div>
       </header>
 
