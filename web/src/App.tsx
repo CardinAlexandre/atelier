@@ -1,26 +1,32 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { fetchPlan, type Panel, type Part, type PlanResult } from './api'
 import { NumberField } from './NumberField'
 import { PanelView } from './PanelView'
 import { PartRow } from './PartRow'
+import { texts, TextsContext } from './texts'
+import { useLang } from './useLang'
 import { useTheme } from './useTheme'
 
 type Row = Part & { id: number }
 
 // Two bookcases, one with doors, to show a result right away
-const EXAMPLE: Row[] = [
-  { id: 1, name: 'Side', length: 1200, width: 300, quantity: 4, canRotate: false },
-  { id: 2, name: 'Shelf', length: 764, width: 280, quantity: 8, canRotate: false },
-  { id: 3, name: 'Top and bottom', length: 800, width: 300, quantity: 4, canRotate: false },
-  { id: 4, name: 'Door', length: 700, width: 397, quantity: 2, canRotate: false },
-  { id: 5, name: 'Drawer bottom', length: 380, width: 260, quantity: 4, canRotate: true },
+const EXAMPLE: Omit<Row, 'name'>[] = [
+  { id: 1, length: 1200, width: 300, quantity: 4, canRotate: false },
+  { id: 2, length: 764, width: 280, quantity: 8, canRotate: false },
+  { id: 3, length: 800, width: 300, quantity: 4, canRotate: false },
+  { id: 4, length: 700, width: 397, quantity: 2, canRotate: false },
+  { id: 5, length: 380, width: 260, quantity: 4, canRotate: true },
 ]
 
 export default function App() {
-  const { theme, toggle } = useTheme()
+  const { theme, toggle: toggleTheme } = useTheme()
+  const { lang, toggle: toggleLang } = useLang()
+  const t = texts[lang]
   const [panel, setPanel] = useState<Panel>({ length: 2500, width: 1250 })
   const [kerf, setKerf] = useState(3.2)
-  const [rows, setRows] = useState<Row[]>(EXAMPLE)
+  // Until the list is edited, the example follows the language
+  const [edited, setRows] = useState<Row[] | null>(null)
+  const rows = useMemo(() => edited ?? EXAMPLE.map((row, i) => ({ ...row, name: t.example[i] })), [edited, t])
   // The plan is kept with the request it answers: the form may already have changed
   const [shown, setShown] = useState<{ panel: Panel; parts: Part[]; result: PlanResult } | null>(null)
   const [offline, setOffline] = useState(false)
@@ -59,14 +65,17 @@ export default function App() {
   const plan = shown && 'plan' in shown.result ? shown.result.plan : null
 
   return (
-    <>
+    <TextsContext value={t}>
       <header>
         <div className="wrap">
           <h1>Atelier</h1>
-          <p>Cutting plans for woodworkers</p>
+          <p>{t.tagline}</p>
           <div className="settings">
-            <button type="button" onClick={toggle}>
-              {theme === 'dark' ? 'Light theme' : 'Dark theme'}
+            <button type="button" lang={lang === 'fr' ? 'en' : 'fr'} onClick={toggleLang}>
+              {t.otherLang}
+            </button>
+            <button type="button" onClick={toggleTheme}>
+              {theme === 'dark' ? t.lightTheme : t.darkTheme}
             </button>
           </div>
         </div>
@@ -75,22 +84,22 @@ export default function App() {
       <main className="wrap">
         <form onSubmit={(event) => event.preventDefault()}>
           <fieldset>
-            <legend>Panel</legend>
+            <legend>{t.panel}</legend>
             <div className="fields">
               <NumberField
-                label="Length (mm)"
+                label={`${t.length} (mm)`}
                 value={panel.length}
                 invalid={!!errors.panel}
                 onChange={(length) => setPanel({ ...panel, length })}
               />
               <NumberField
-                label="Width (mm)"
+                label={`${t.width} (mm)`}
                 value={panel.width}
                 invalid={!!errors.panel}
                 onChange={(width) => setPanel({ ...panel, width })}
               />
               <NumberField
-                label="Blade (mm)"
+                label={`${t.blade} (mm)`}
                 value={kerf}
                 min={0}
                 step={0.1}
@@ -101,13 +110,13 @@ export default function App() {
           </fieldset>
 
           <fieldset>
-            <legend>Parts</legend>
+            <legend>{t.parts}</legend>
             <div className="parts__head" aria-hidden="true">
-              <span>Name</span>
-              <span>Length</span>
-              <span>Width</span>
-              <span>Qty</span>
-              <span>Grain</span>
+              <span>{t.name}</span>
+              <span>{t.length}</span>
+              <span>{t.width}</span>
+              <span>{t.quantity}</span>
+              <span>{t.grain}</span>
             </div>
             <ol className="parts">
               {rows.map((row, index) => (
@@ -122,30 +131,37 @@ export default function App() {
               ))}
             </ol>
             <button type="button" className="add" onClick={add}>
-              Add a part
+              {t.add}
             </button>
-            <p className="note">Sizes are in millimetres. Tick “Grain” if the part must follow the wood grain.</p>
+            <p className="note">{t.formNote}</p>
           </fieldset>
         </form>
 
-        <section aria-label="Cutting plan">
+        <section aria-label={t.plan}>
           <div role="status">
-            {offline && <p className="error">The server does not respond. Change a value to try again.</p>}
-            {incomplete && <p className="error">Fill in the empty fields to update the plan.</p>}
-            {['panel', 'kerf', 'parts'].map((key) => errors[key] && <p key={key} className="error">{errors[key][0]}</p>)}
+            {offline && <p className="error">{t.offline}</p>}
+            {incomplete && <p className="error">{t.incomplete}</p>}
+            {(['panel', 'kerf', 'parts'] as const).map(
+              (key) =>
+                errors[key] && (
+                  <p key={key} className="error">
+                    {t.errors[key]}
+                  </p>
+                ),
+            )}
             {plan && (
               <dl className="summary">
                 <div>
-                  <dt>Panels</dt>
+                  <dt>{t.panels}</dt>
                   <dd>{plan.panels.length}</dd>
                 </div>
                 <div>
-                  <dt>Waste</dt>
-                  <dd>{Math.round(plan.wasteRate * 100)}%</dd>
+                  <dt>{t.waste}</dt>
+                  <dd>{plan.wasteRate.toLocaleString(lang, { style: 'percent' })}</dd>
                 </div>
                 {plan.largestOffcut && (
                   <div>
-                    <dt>Largest offcut</dt>
+                    <dt>{t.largestOffcut}</dt>
                     <dd>
                       {Math.floor(plan.largestOffcut.length)} × {Math.floor(plan.largestOffcut.width)} mm
                     </dd>
@@ -157,15 +173,15 @@ export default function App() {
           {plan?.panels.map((placements, index) => (
             <PanelView
               key={index}
-              title={`Panel ${index + 1}`}
+              title={t.panelTitle(index + 1)}
               panel={shown!.panel}
               parts={shown!.parts}
               placements={placements}
             />
           ))}
-          {plan && plan.panels.length > 0 && <p className="note">The wood grain runs from left to right. Hatched areas are offcuts.</p>}
+          {plan && plan.panels.length > 0 && <p className="note">{t.planNote}</p>}
         </section>
       </main>
-    </>
+    </TextsContext>
   )
 }

@@ -1,5 +1,6 @@
 import type { Panel, Part, Plan } from './api'
 import { letter } from './letter'
+import { useTexts } from './texts'
 
 const TONES = 6
 
@@ -12,6 +13,7 @@ interface Props {
 
 /** One panel, drawn to scale: one SVG unit is one millimetre. */
 export function PanelView({ panel, placements, parts, title }: Props) {
+  const t = useTexts()
   // Keeps the text the same size on screen, whatever the panel
   const unit = Math.max(panel.length, panel.width) / 100
 
@@ -19,11 +21,9 @@ export function PanelView({ panel, placements, parts, title }: Props) {
     <figure className="panel">
       <figcaption>
         {title}
-        <span>
-          {placements.length} {placements.length > 1 ? 'parts' : 'part'}
-        </span>
+        <span>{t.partCount(placements.length)}</span>
       </figcaption>
-      <svg viewBox={`0 0 ${panel.length} ${panel.width}`} role="img" aria-label={`Cutting plan of ${title}`}>
+      <svg viewBox={`0 0 ${panel.length} ${panel.width}`} role="img" aria-label={`${t.plan}, ${title}`}>
         <defs>
           <pattern id="waste" width={unit} height={unit} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line y2={unit} className="waste__line" strokeWidth={unit / 3} />
@@ -41,7 +41,7 @@ export function PanelView({ panel, placements, parts, title }: Props) {
         <rect width={panel.length} height={panel.width} fill="url(#waste)" />
         {placements.map(({ part, area }, index) => {
           const { name } = parts[part]
-          const size = `${area.length} × ${area.width}`
+          const size = `${area.length.toLocaleString(t.lang, { useGrouping: false })} × ${area.width.toLocaleString(t.lang, { useGrouping: false })}`
           const showSize = area.length > unit * 13 && area.width > unit * 7
           return (
             <g key={index} className={`part tone-${part % TONES}`}>
