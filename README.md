@@ -4,7 +4,12 @@
 
 **A cut list optimizer for woodworkers.** Enter your panels and your parts, and get a cutting plan that wastes as little wood as possible.
 
-![The form with the parts on the left, the cutting plan of two panels on the right](docs/plan.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/plan-dark.png">
+  <img src="docs/plan-light.png" alt="The list of parts on the left, the cutting plan of two panels on the right">
+</picture>
+
+In French and English, with a light and a dark theme.
 
 I was a cabinetmaker before becoming a software engineer. Planning cuts by hand takes time and wastes material: this project starts from that real need.
 
@@ -62,3 +67,5 @@ tests/              Unit tests
 ## License
 
 [MIT](LICENSE)
+
+The [Hanken Grotesk](web/src/fonts/OFL-HankenGrotesk.txt) font is under the SIL Open Font License.
