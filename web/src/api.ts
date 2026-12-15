@@ -18,9 +18,21 @@ export interface Area {
   width: number
 }
 
+/** Cuts made in a row on one piece: along the panel (rip) or across it. */
+export interface CutStep {
+  piece: Area
+  kind: 'rip' | 'crosscut'
+  cuts: { size: number; isOffcut: boolean }[]
+}
+
+export interface CutPanel {
+  /** `part` is the position of the part in the request. */
+  placements: { part: number; area: Area }[]
+  steps: CutStep[]
+}
+
 export interface Plan {
-  /** For each panel, where to cut each part. `part` is its position in the request. */
-  panels: { part: number; area: Area }[][]
+  panels: CutPanel[]
   wasteRate: number
   largestOffcut: Area | null
 }
@@ -28,7 +40,7 @@ export interface Plan {
 export type PlanResult = { plan: Plan } | { errors: Record<string, string[]> }
 
 export async function fetchPlan(
-  request: { panel: Panel; kerf: number; parts: Part[] },
+  request: { panel: Panel; kerf: number; trim: number; parts: Part[] },
   signal: AbortSignal,
 ): Promise<PlanResult> {
   const response = await fetch('/api/plans', {

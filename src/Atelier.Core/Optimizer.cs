@@ -35,9 +35,13 @@ public static class Optimizer
     ];
 
     /// <param name="kerf">Width of wood turned into sawdust by the blade, in millimetres.</param>
-    public static CuttingPlan Optimize(Panel panel, IReadOnlyCollection<Part> parts, decimal kerf)
+    /// <param name="trim">Width to cut off each edge of the panel first, blade included, in millimetres.</param>
+    public static CuttingPlan Optimize(Panel panel, IReadOnlyCollection<Part> parts, decimal kerf, decimal trim = 0)
     {
-        if (parts.FirstOrDefault(part => !panel.Fits(part)) is { } tooBig)
+        var trimmed = panel.Trim(trim);
+        var usable = new Area(trim, trim, trimmed.Length, trimmed.Width);
+
+        if (parts.FirstOrDefault(part => !trimmed.Fits(part)) is { } tooBig)
         {
             throw new ArgumentException($"'{tooBig.Name}' does not fit on the panel.", nameof(parts));
         }
@@ -47,16 +51,17 @@ public static class Optimizer
             let sorted = parts.OrderByDescending(order).ThenByDescending(part => part.Length).ToList()
             from fit in Fits
             from split in Splits
-            select Place(panel, sorted, kerf, fit, split);
+            select Place(usable, sorted, kerf, fit, split);
 
         return plans
+            .Select(panels => new CuttingPlan(panel, usable, kerf, panels))
             .OrderBy(plan => plan.Panels.Count)
             .ThenByDescending(plan => plan.LargestOffcut?.Surface ?? 0)
             .First();
     }
 
-    private static CuttingPlan Place(
-        Panel panel, List<Part> parts, decimal kerf, Func<Area, Area, decimal> fit, Func<Area, Area, bool> split)
+    private static List<CutPanel> Place(
+        Area usable, List<Part> parts, decimal kerf, Func<Area, Area, decimal> fit, Func<Area, Area, bool> split)
     {
         var panels = new List<(List<Placement> Placements, List<Area> Free)>();
 
@@ -65,7 +70,7 @@ public static class Optimizer
             var best = FindBest(part, panels.SelectMany(p => p.Free.Select(free => (p.Free, free))), fit);
             if (best is null)
             {
-                List<Area> free = [new Area(0, 0, panel.Length, panel.Width)];
+                List<Area> free = [usable];
                 panels.Add(([], free));
                 best = FindBest(part, [(free, free[0])], fit)!;
             }
@@ -76,7 +81,7 @@ public static class Optimizer
             freeAreas.AddRange(Cut(target, placed, kerf, split(target, placed)));
         }
 
-        return new CuttingPlan(panel, [.. panels.Select(p => new CutPanel(p.Placements, p.Free))]);
+        return [.. panels.Select(p => new CutPanel(p.Placements, p.Free))];
     }
 
     private static (List<Area> Free, Area Target, Area Placed)? FindBest(

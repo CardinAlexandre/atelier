@@ -30,7 +30,7 @@ Finding the best plan for sure is an NP-hard problem: the time needed explodes w
 
 On random lists of 200 parts, this takes less than 0.2 s and uses on average 0.6 panel more than the theoretical minimum, which assumes no waste at all.
 
-The tests do not only check known cases: they generate 50 random lists, and verify that each plan can really be sawn, blade included.
+The tests do not only check known cases: they generate 200 random lists, and verify that each plan can really be sawn, blade included.
 
 ## Roadmap
 

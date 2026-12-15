@@ -24,8 +24,10 @@ public class PlansTests(WebApplicationFactory<Program> factory) : IClassFixture<
         var (status, body) = await Post(new { panel = Panel, kerf = 3.2, parts = new[] { shelf, shelf } });
 
         Assert.Equal(HttpStatusCode.OK, status);
-        var placements = body.GetProperty("panels")[0].EnumerateArray().Select(p => p.GetProperty("part").GetInt32());
+        var placements = body.GetProperty("panels")[0].GetProperty("placements").EnumerateArray().Select(p => p.GetProperty("part").GetInt32());
         Assert.Equal([0, 0, 1, 1], placements.Order());
+        var step = body.GetProperty("panels")[0].GetProperty("steps")[0];
+        Assert.Contains(step.GetProperty("kind").GetString(), new[] { "rip", "crosscut" });
         Assert.InRange(body.GetProperty("wasteRate").GetDouble(), 0.69, 0.70);
     }
 
@@ -41,6 +43,16 @@ public class PlansTests(WebApplicationFactory<Program> factory) : IClassFixture<
 
         Assert.Equal(HttpStatusCode.BadRequest, status);
         Assert.Equal([expected], body.GetProperty("errors").EnumerateObject().Select(e => e.Name));
+    }
+
+    [Theory]
+    [InlineData(10, HttpStatusCode.OK)]
+    [InlineData(11, HttpStatusCode.BadRequest)]
+    public async Task Counts_the_trimmed_edges(int trim, HttpStatusCode expected)
+    {
+        var (status, _) = await Post(new { panel = Panel, kerf = 3, trim, parts = new[] { new { length = 2480, width = 1230 } } });
+
+        Assert.Equal(expected, status);
     }
 
     [Fact]
