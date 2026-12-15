@@ -4,6 +4,8 @@
 
 **A cut list optimizer for woodworkers.** Enter your panels and your parts, and get a cutting plan that wastes as little wood as possible.
 
+**[Try it online](https://atelier.cardinalexandre.fr)**
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/plan-dark.png">
   <img src="docs/plan-light.png" alt="The list of parts on the left, the cutting plan on the right with one step of the cuts highlighted">
@@ -44,7 +46,7 @@ The tests do not only check known cases: they generate 200 random lists, and saw
 - [ ] Several panel sizes, and reuse of offcuts
 - [ ] PDF export for the workshop
 - [x] `docker compose up`
-- [ ] Online demo
+- [x] [Online demo](https://atelier.cardinalexandre.fr)
 
 ## Run it
 
