@@ -24,24 +24,29 @@ export default function App() {
   const t = texts[lang]
   const [panel, setPanel] = useState<Panel>({ length: 2500, width: 1250 })
   const [kerf, setKerf] = useState(3.2)
+  const [trim, setTrim] = useState(10)
   // Until the list is edited, the example follows the language
   const [edited, setRows] = useState<Row[] | null>(null)
   const rows = useMemo(() => edited ?? EXAMPLE.map((row, i) => ({ ...row, name: t.example[i] })), [edited, t])
   // The plan is kept with the request it answers: the form may already have changed
-  const [shown, setShown] = useState<{ panel: Panel; parts: Part[]; result: PlanResult } | null>(null)
+  const [shown, setShown] = useState<{ panel: Panel; kerf: number; trim: number; parts: Part[]; result: PlanResult } | null>(null)
   const [offline, setOffline] = useState(false)
 
-  const incomplete = [panel.length, panel.width, kerf, ...rows.flatMap((r) => [r.length, r.width, r.quantity])].some(
-    Number.isNaN,
-  )
+  const incomplete = [
+    panel.length,
+    panel.width,
+    kerf,
+    trim,
+    ...rows.flatMap((r) => [r.length, r.width, r.quantity]),
+  ].some(Number.isNaN)
 
   useEffect(() => {
     if (incomplete) return
     const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const result = await fetchPlan({ panel, kerf, parts: rows }, controller.signal)
-        setShown({ panel, parts: rows, result })
+        const result = await fetchPlan({ panel, kerf, trim, parts: rows }, controller.signal)
+        setShown({ panel, kerf, trim, parts: rows, result })
         setOffline(false)
       } catch {
         if (!controller.signal.aborted) setOffline(true)
@@ -51,7 +56,7 @@ export default function App() {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [panel, kerf, rows, incomplete])
+  }, [panel, kerf, trim, rows, incomplete])
 
   const update = (id: number, change: Partial<Part>) =>
     setRows(rows.map((row) => (row.id === id ? { ...row, ...change } : row)))
@@ -106,7 +111,9 @@ export default function App() {
                 invalid={!!errors.kerf}
                 onChange={setKerf}
               />
+              <NumberField label={`${t.trim} (mm)`} value={trim} min={0} invalid={!!errors.trim} onChange={setTrim} />
             </div>
+            <p className="note">{t.panelNote}</p>
           </fieldset>
 
           <fieldset>
@@ -141,7 +148,7 @@ export default function App() {
           <div role="status">
             {offline && <p className="error">{t.offline}</p>}
             {incomplete && <p className="error">{t.incomplete}</p>}
-            {(['panel', 'kerf', 'parts'] as const).map(
+            {(['panel', 'kerf', 'trim', 'parts'] as const).map(
               (key) =>
                 errors[key] && (
                   <p key={key} className="error">
@@ -170,13 +177,16 @@ export default function App() {
               </dl>
             )}
           </div>
-          {plan?.panels.map((placements, index) => (
+          {plan?.panels.map((cutPanel, index) => (
             <PanelView
               key={index}
               title={t.panelTitle(index + 1)}
               panel={shown!.panel}
               parts={shown!.parts}
-              placements={placements}
+              kerf={shown!.kerf}
+              trim={shown!.trim}
+              cutPanel={cutPanel}
+              open={index === 0}
             />
           ))}
           {plan && plan.panels.length > 0 && <p className="note">{t.planNote}</p>}
