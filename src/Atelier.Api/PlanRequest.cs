@@ -7,7 +7,7 @@ public sealed record PartRequest(string? Name, decimal Length, decimal Width, in
     public Part ToPart() => new(Name ?? "", Length, Width, CanRotate);
 }
 
-public sealed record PlanRequest(Panel? Panel, decimal Kerf, IReadOnlyList<PartRequest>? Parts)
+public sealed record PlanRequest(Panel? Panel, decimal Kerf, IReadOnlyList<PartRequest>? Parts, decimal Trim = 0)
 {
     private const int MaxSize = 10_000;
     private const int MaxParts = 500;
@@ -26,6 +26,11 @@ public sealed record PlanRequest(Panel? Panel, decimal Kerf, IReadOnlyList<PartR
             errors["kerf"] = ["The blade must be between 0 and 20 mm thick."];
         }
 
+        if (Trim is < 0 or > 100 || (Panel is not null && 2 * Trim >= Math.Min(Panel.Length, Panel.Width)))
+        {
+            errors["trim"] = ["The trim must be between 0 and 100 mm, and leave some wood."];
+        }
+
         if (Parts is null || Parts.Any(part => part is null || part.Quantity < 1 || part.Quantity > MaxParts)
             || Parts.Sum(part => part.Quantity) > MaxParts)
         {
@@ -39,7 +44,8 @@ public sealed record PlanRequest(Panel? Panel, decimal Kerf, IReadOnlyList<PartR
             {
                 errors[$"parts[{i}]"] = [$"The part must measure between 1 and {MaxSize} mm."];
             }
-            else if (Panel is not null && !errors.ContainsKey("panel") && !Panel.Fits(Parts[i].ToPart()))
+            else if (Panel is not null && !errors.ContainsKey("panel") && !errors.ContainsKey("trim")
+                && !Panel.Trim(Trim).Fits(Parts[i].ToPart()))
             {
                 errors[$"parts[{i}]"] = ["The part does not fit on the panel."];
             }
