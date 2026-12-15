@@ -6,7 +6,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/plan-dark.png">
-  <img src="docs/plan-light.png" alt="The list of parts on the left, the cutting plan of two panels on the right">
+  <img src="docs/plan-light.png" alt="The list of parts on the left, the cutting plan on the right with one step of the cuts highlighted">
 </picture>
 
 In French and English, with a light and a dark theme.
@@ -18,6 +18,7 @@ I was a cabinetmaker before becoming a software engineer. Planning cuts by hand 
 - **The blade**: each cut turns about 3 mm of wood into sawdust. Ignore it, and the last part is too small.
 - **The wood grain**: a door must follow it, so it cannot be turned to fill a gap.
 - **The saw**: a panel saw only cuts straight, from edge to edge. A plan that needs an L-shaped cut is useless.
+- **The edges**: they are often damaged, so they are trimmed first.
 - **The offcuts**: with the same number of panels, it prefers the plan that leaves the biggest piece to use again.
 
 ## How it works
@@ -30,21 +31,30 @@ Finding the best plan for sure is an NP-hard problem: the time needed explodes w
 
 On random lists of 200 parts, this takes less than 0.2 s and uses on average 0.6 panel more than the theoretical minimum, which assumes no waste at all.
 
-The tests do not only check known cases: they generate 200 random lists, and verify that each plan can really be sawn, blade included.
+Then it finds the order of the cuts: first the panel, then the pieces it gave, and so on. Offcuts are freed whole: cut into strips along with the parts, they could not be used again.
+
+The tests do not only check known cases: they generate 200 random lists, and saw each plan step by step, blade included, to check that every part comes out.
 
 ## Roadmap
 
 - [x] **Version 1**: one panel size, rectangular parts, plan on screen
-- [ ] Trim the panel edges before cutting
-- [ ] Order of the cuts, step by step
+- [x] Trim the panel edges before cutting
+- [x] Order of the cuts, step by step
 - [ ] Edge banding: remove its thickness from the parts
 - [ ] Several panel sizes, and reuse of offcuts
 - [ ] PDF export for the workshop
-- [ ] `docker compose up` and an online demo
+- [x] `docker compose up`
+- [ ] Online demo
 
 ## Run it
 
-Requires the .NET 10 SDK and Node 24.
+With Docker, on http://localhost:8080:
+
+```bash
+docker compose up --build
+```
+
+For development, with the .NET 10 SDK and Node 24:
 
 ```bash
 dotnet run --project src/Atelier.Api     # http://localhost:5100
