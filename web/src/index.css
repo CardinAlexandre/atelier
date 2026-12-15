@@ -117,7 +117,7 @@ input[type='checkbox'] { width: 18px; height: 18px; margin: 0; accent-color: var
 .cuts ol { margin-top: 6px; padding-left: 28px; list-style: decimal; }
 .cuts li::marker { color: var(--soft); font-variant-numeric: tabular-nums; }
 .cuts__trim, .cuts button { padding: 3px 8px; }
-.cuts button { width: 100%; vertical-align: top; border: 0; border-radius: 4px; background: none; color: inherit; text-align: left; font-variant-numeric: tabular-nums; }
+.cuts button { display: block; width: 100%; border: 0; border-radius: 4px; background: none; color: inherit; text-align: left; font-variant-numeric: tabular-nums; }
 .cuts button span { color: var(--soft); }
 .cuts button:hover { background: var(--field); }
 .cuts button[aria-pressed='true'] { background: var(--accent); color: var(--page); }
