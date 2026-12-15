@@ -137,7 +137,7 @@ export default function App() {
                 />
               ))}
             </ol>
-            <button type="button" className="add" onClick={add}>
+            <button type="button" className="button add" onClick={add}>
               {t.add}
             </button>
             <p className="note">{t.formNote}</p>
@@ -177,6 +177,11 @@ export default function App() {
               </dl>
             )}
           </div>
+          {plan && plan.panels.length > 0 && (
+            <button type="button" className="button print" onClick={() => window.print()}>
+              {t.print}
+            </button>
+          )}
           {plan?.panels.map((cutPanel, index) => (
             <PanelView
               key={index}
