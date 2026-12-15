@@ -11,7 +11,8 @@ public sealed record Placement(Part Part, Area Area);
 
 public sealed record CutPanel(IReadOnlyList<Placement> Placements, IReadOnlyList<Area> Offcuts);
 
-public sealed record CuttingPlan(Panel Panel, IReadOnlyList<CutPanel> Panels)
+/// <param name="Usable">The part of each panel left after trimming its edges.</param>
+public sealed record CuttingPlan(Panel Panel, Area Usable, decimal Kerf, IReadOnlyList<CutPanel> Panels)
 {
     /// <summary>Share of the wood that does not end up in a part, from 0 to 1.</summary>
     public decimal WasteRate => Panels.Count == 0

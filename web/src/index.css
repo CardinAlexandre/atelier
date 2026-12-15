@@ -60,7 +60,7 @@ legend { margin-bottom: 8px; padding: 0; font-size: 1.1875rem; font-weight: 700;
 .note { margin-top: 12px; color: var(--soft); font-size: .875rem; }
 .error { color: var(--error); font-size: .9375rem; }
 
-.fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .field span, .parts__head { color: var(--soft); font-size: .875rem; }
 .field span { display: block; }
 input:not([type='checkbox']) {
@@ -107,6 +107,22 @@ input[type='checkbox'] { width: 18px; height: 18px; margin: 0; accent-color: var
 .part text { fill: #221a10; text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
 .part__letter { font-weight: 700; }
 
+/* The selected step: its piece stands out, with the lines to saw */
+.step { pointer-events: none; }
+.step__shade { fill: var(--page); opacity: .72; }
+.step line { stroke: #d3271b; stroke-width: 3; vector-effect: non-scaling-stroke; }
+
+.cuts { margin-top: 10px; }
+.cuts summary { width: fit-content; color: var(--accent); font-weight: 600; cursor: pointer; }
+.cuts ol { margin-top: 6px; padding-left: 28px; list-style: decimal; }
+.cuts li::marker { color: var(--soft); font-variant-numeric: tabular-nums; }
+.cuts__trim, .cuts button { padding: 3px 8px; }
+.cuts button { width: 100%; vertical-align: top; border: 0; border-radius: 4px; background: none; color: inherit; text-align: left; font-variant-numeric: tabular-nums; }
+.cuts button span { color: var(--soft); }
+.cuts button:hover { background: var(--field); }
+.cuts button[aria-pressed='true'] { background: var(--accent); color: var(--page); }
+.cuts button[aria-pressed='true'] span { color: inherit; }
+
 /* Wood tones: oak, maple, cherry, ash, walnut, olive */
 .tone-0 { --tone: #d8ad74; }
 .tone-1 { --tone: #efdcb6; }
@@ -123,6 +139,7 @@ input[type='checkbox'] { width: 18px; height: 18px; margin: 0; accent-color: var
 @media (max-width: 480px) {
   .wrap { padding-inline: 16px; }
   header .settings { margin: 8px 0 0; }
+  .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .parts__head { display: none; }
   .parts li { grid-template-columns: 30px repeat(3, minmax(0, 1fr)) 48px; padding-block: 10px; border-top: 1px solid var(--line); }
   .parts .field span { position: static; clip-path: none; width: auto; height: auto; }

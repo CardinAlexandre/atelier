@@ -43,56 +43,75 @@ public class OptimizerTests
         Assert.Equal(0, plan.WasteRate);
     }
 
+    [Fact]
+    public void Frees_the_big_offcut_before_cutting_the_parts()
+    {
+        var parts = Enumerable.Repeat(new Part("Side", 1200, 300, CanRotate: false), 4).ToList();
+        var plan = Optimizer.Optimize(Panel, parts, kerf: 3, trim: 10);
+
+        var steps = CuttingOrder.Find(plan, plan.Panels.Single());
+
+        Assert.Equal([CutKind.Crosscut, CutKind.Rip], steps.Select(s => s.Kind));
+        Assert.Equal([new Cut(1200)], steps[0].Cuts);
+        Assert.Equal(Enumerable.Repeat(new Cut(300), 4), steps[1].Cuts);
+    }
+
     // Random lists: whatever the parts, the plan must be feasible in a real workshop
     [Theory]
     [MemberData(nameof(Seeds))]
     public void Every_plan_can_be_cut_with_a_panel_saw(int seed)
     {
         const decimal kerf = 3.2m;
+        const decimal trim = 10;
         var random = new Random(seed);
         var parts = Enumerable.Range(0, random.Next(1, 60))
-            .Select(i => new Part($"Part {i}", random.Next(50, 1250), random.Next(50, 1250), random.Next(2) == 0))
+            .Select(i => new Part($"Part {i}", random.Next(50, 1230), random.Next(50, 1230), random.Next(2) == 0))
             .ToList();
 
-        var plan = Optimizer.Optimize(Panel, parts, kerf);
+        var plan = Optimizer.Optimize(Panel, parts, kerf, trim);
 
         var placements = plan.Panels.SelectMany(p => p.Placements).ToList();
         Assert.Equal(parts.OrderBy(p => p.Name), placements.Select(p => p.Part).OrderBy(p => p.Name));
         Assert.All(placements, p =>
         {
-            Assert.True(p.Area.X >= 0 && p.Area.X + p.Area.Length <= Panel.Length);
-            Assert.True(p.Area.Y >= 0 && p.Area.Y + p.Area.Width <= Panel.Width);
+            Assert.True(p.Area.X >= trim && p.Area.X + p.Area.Length <= Panel.Length - trim);
+            Assert.True(p.Area.Y >= trim && p.Area.Y + p.Area.Width <= Panel.Width - trim);
             var sameWay = p.Area.Length == p.Part.Length && p.Area.Width == p.Part.Width;
             var turned = p.Area.Length == p.Part.Width && p.Area.Width == p.Part.Length;
             Assert.True(sameWay || (turned && p.Part.CanRotate));
         });
-        Assert.All(plan.Panels, p => Assert.True(CanBeSawn([.. p.Placements.Select(x => x.Area)], kerf)));
+        Assert.All(plan.Panels, panel => Saw(plan, panel));
     }
 
-    public static TheoryData<int> Seeds => [.. Enumerable.Range(1, 50)];
+    public static TheoryData<int> Seeds => [.. Enumerable.Range(1, 200)];
 
-    /// <summary>
-    /// True if full straight cuts, as wide as the blade, can separate all the parts. This also proves that no parts
-    /// overlap.
-    /// </summary>
-    private static bool CanBeSawn(List<Area> parts, decimal kerf) =>
-        parts.Count <= 1
-        || CanSplit(parts, kerf, a => a.X, a => a.X + a.Length)
-        || CanSplit(parts, kerf, a => a.Y, a => a.Y + a.Width);
-
-    private static bool CanSplit(List<Area> parts, decimal kerf, Func<Area, decimal> start, Func<Area, decimal> end)
+    /// <summary>Follows the cutting order step by step, and checks that it really produces every part.</summary>
+    private static void Saw(CuttingPlan plan, CutPanel panel)
     {
-        foreach (var cut in parts.Select(end).Distinct())
+        List<Area> pieces = [plan.Usable];
+
+        foreach (var step in CuttingOrder.Find(plan, panel))
         {
-            var before = parts.Where(p => end(p) <= cut).ToList();
-            var after = parts.Where(p => start(p) >= cut + kerf).ToList();
-            if (after.Count > 0 && before.Count + after.Count == parts.Count)
+            Assert.True(pieces.Remove(step.Piece), "The piece to cut does not exist yet.");
+            var (x, y) = (step.Piece.X, step.Piece.Y);
+            foreach (var (size, isOffcut) in step.Cuts)
             {
-                // Any valid cut will do: it never prevents the next ones
-                return CanBeSawn(before, kerf) && CanBeSawn(after, kerf);
+                var piece = step.Kind == CutKind.Rip
+                    ? step.Piece with { Y = y, Width = size }
+                    : step.Piece with { X = x, Length = size };
+                Assert.True(size > 0);
+                Assert.True(piece.X + piece.Length <= step.Piece.X + step.Piece.Length);
+                Assert.True(piece.Y + piece.Width <= step.Piece.Y + step.Piece.Width);
+                if (!isOffcut)
+                {
+                    pieces.Add(piece);
+                }
+
+                (x, y) = step.Kind == CutKind.Rip ? (x, y + size + plan.Kerf) : (x + size + plan.Kerf, y);
             }
         }
 
-        return false;
+        Assert.All(panel.Placements, p => Assert.True(pieces.Remove(p.Area), $"{p.Part.Name} is never cut."));
+        Assert.Empty(pieces);
     }
 }

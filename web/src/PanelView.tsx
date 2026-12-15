@@ -1,4 +1,6 @@
-import type { Panel, Part, Plan } from './api'
+import { useState } from 'react'
+import type { CutPanel, CutStep, Panel, Part } from './api'
+import { CutList } from './CutList'
 import { letter } from './letter'
 import { useTexts } from './texts'
 
@@ -6,14 +8,42 @@ const TONES = 6
 
 interface Props {
   panel: Panel
-  placements: Plan['panels'][number]
+  trim: number
+  kerf: number
+  cutPanel: CutPanel
   parts: Part[]
   title: string
+  /** Shows the order of the cuts from the start. */
+  open: boolean
+}
+
+/** The lines to saw for a step, each as [x1, y1, x2, y2]. */
+function sawLines({ piece, kind, cuts }: CutStep, kerf: number) {
+  let position = kind === 'rip' ? piece.y : piece.x
+  const end = kind === 'rip' ? piece.y + piece.width : piece.x + piece.length
+  const lines: [number, number, number, number][] = []
+  for (const { size } of cuts) {
+    const line = position + size
+    if (line < end) {
+      lines.push(
+        kind === 'rip' ? [piece.x, line, piece.x + piece.length, line] : [line, piece.y, line, piece.y + piece.width],
+      )
+    }
+    position = line + kerf
+  }
+  return lines
 }
 
 /** One panel, drawn to scale: one SVG unit is one millimetre. */
-export function PanelView({ panel, placements, parts, title }: Props) {
+export function PanelView({ panel, trim, kerf, cutPanel, parts, title, open }: Props) {
   const t = useTexts()
+  const { placements, steps } = cutPanel
+  const [selected, setSelected] = useState<{ step: number; of: CutPanel } | null>(null)
+  // A new plan makes the selection meaningless
+  const current = selected?.of === cutPanel ? selected.step : null
+  const step = current === null ? null : steps[current]
+
+  const format = (size: number) => size.toLocaleString(t.lang, { useGrouping: false })
   // Keeps the text the same size on screen, whatever the panel
   const unit = Math.max(panel.length, panel.width) / 100
 
@@ -41,7 +71,7 @@ export function PanelView({ panel, placements, parts, title }: Props) {
         <rect width={panel.length} height={panel.width} fill="url(#waste)" />
         {placements.map(({ part, area }, index) => {
           const { name } = parts[part]
-          const size = `${area.length.toLocaleString(t.lang, { useGrouping: false })} × ${area.width.toLocaleString(t.lang, { useGrouping: false })}`
+          const size = `${format(area.length)} × ${format(area.width)}`
           const showSize = area.length > unit * 13 && area.width > unit * 7
           return (
             <g key={index} className={`part tone-${part % TONES}`}>
@@ -69,7 +99,27 @@ export function PanelView({ panel, placements, parts, title }: Props) {
             </g>
           )
         })}
+        {step && (
+          <g className="step">
+            <path
+              className="step__shade"
+              fillRule="evenodd"
+              d={`M0 0H${panel.length}V${panel.width}H0ZM${step.piece.x} ${step.piece.y}h${step.piece.length}v${step.piece.width}h${-step.piece.length}Z`}
+            />
+            {sawLines(step, kerf).map(([x1, y1, x2, y2]) => (
+              <line key={`${x1} ${y1}`} {...{ x1, y1, x2, y2 }} />
+            ))}
+          </g>
+        )}
       </svg>
+      <CutList
+        steps={steps}
+        trim={trim}
+        selected={current}
+        onSelect={(index) => setSelected(index === null ? null : { step: index, of: cutPanel })}
+        format={format}
+        open={open}
+      />
     </figure>
   )
 }
