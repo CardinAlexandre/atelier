@@ -8,6 +8,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 var app = builder.Build();
 
+// In production, the API also serves the built web app
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.MapGet("/api/health", () => Results.Ok());
 
 app.MapPost("/api/plans", (PlanRequest request) =>

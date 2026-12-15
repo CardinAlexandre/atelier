@@ -1,0 +1,41 @@
+name: Deploy
+
+# Started by hand: it replaces the demo online
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet test
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/arm64
+          load: true
+          tags: atelier:new
+
+      - name: Send the image and start it
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USERNAME: ${{ secrets.DEPLOY_USER }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077 && printf '%s\n' "$KEY" > ~/.ssh/deploy)
+          connect() { ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=accept-new "$USERNAME@$HOST" "$@"; }
+          docker save atelier:new | gzip | connect 'gunzip | docker load'
+          connect 'sh -s' < deploy/start.sh
