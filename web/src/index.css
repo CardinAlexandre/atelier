@@ -89,8 +89,10 @@ input[type='checkbox'] { width: 18px; height: 18px; margin: 0; accent-color: var
 .mark { display: grid; place-items: center; height: 38px; border-radius: 4px; background: var(--tone); color: #221a10; font-weight: 700; }
 .remove { height: 38px; padding: 0; border: 0; background: none; color: var(--soft); font-size: 1.375rem; line-height: 1; }
 .remove:hover { color: var(--error); }
-.add { margin-top: 10px; padding: 8px 16px; border: 1px solid var(--accent); border-radius: 4px; background: none; color: var(--accent); font-weight: 600; }
-.add:hover { background: var(--accent); color: var(--page); }
+.add { margin-top: 10px; }
+.print { margin-bottom: 24px; }
+.button { padding: 8px 16px; border: 1px solid var(--accent); border-radius: 4px; background: none; color: var(--accent); font-weight: 600; }
+.button:hover { background: var(--accent); color: var(--page); }
 
 .summary { display: flex; flex-wrap: wrap; gap: 8px 40px; margin-bottom: 24px; }
 .summary dt { color: var(--soft); font-size: .875rem; }
@@ -152,4 +154,53 @@ input[type='checkbox'] { width: 18px; height: 18px; margin: 0; accent-color: var
   .summary dd { font-size: 1.25rem; }
   /* Too small to read: the letter refers to the list */
   .part__size { display: none; }
+}
+
+/* The sheet to take to the workshop */
+@page { size: A4; margin: 12mm; }
+
+@media print {
+  :root, :root[data-theme] {
+    color-scheme: light;
+    --page: #fff;
+    --field: #fff;
+    --offcut: #fff;
+    font-size: 11pt;
+    print-color-adjust: exact;
+  }
+  .wrap { max-width: none; padding-inline: 0; }
+  header { background: none; color: var(--ink); border-bottom: 1.5pt solid var(--blue); }
+  header::after, .settings, .button, .remove, .note, .error { display: none !important; }
+  header .wrap { padding-block: 0 2mm; }
+  main { display: block; padding-block: 5mm 0; }
+  form { display: block; max-width: none; }
+  fieldset { margin-bottom: 5mm; }
+
+  /* The form becomes a plain table */
+  .fields { grid-template-columns: repeat(4, 1fr); }
+  input:not([type='checkbox']) { height: auto; padding: 0; border: 0; outline: 0; font-weight: 600; }
+  input::-webkit-inner-spin-button { display: none; }
+  .parts__head { display: grid; border-bottom: 1px solid var(--line); }
+  .parts__head, .parts li { grid-template-columns: 8mm 1fr 22mm 22mm 14mm 12mm; gap: 0 3mm; }
+  .parts li { padding-block: 1mm; border: 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+  .parts li > * { grid-row: 1; grid-column: auto !important; }
+  .parts .field span { display: none; }
+  .field--grain { min-height: 0; place-items: center start; }
+  .mark { height: 6mm; }
+
+  .summary { margin-bottom: 5mm; }
+  /* Two common panels fit on a page */
+  .panel { width: 166mm; margin: 0 0 7mm; break-inside: avoid; }
+  .panel svg { max-height: 120mm; outline: 1px solid var(--ink); }
+  .part__size { display: inline; }
+  .step { display: none; }
+
+  /* A box to tick for each cut */
+  .cuts summary { color: var(--ink); list-style: none; }
+  .cuts ol { padding-left: 7mm; columns: 2; column-gap: 8mm; }
+  .cuts li { break-inside: avoid; }
+  .cuts__trim, .cuts button { padding: .6mm 0 .6mm 6mm; text-indent: -5mm; }
+  .cuts button[aria-pressed='true'] { background: none; color: inherit; }
+  .cuts button[aria-pressed='true'] span { color: var(--soft); }
+  .cuts__trim::before, .cuts button::before { content: ''; display: inline-block; width: 3mm; height: 3mm; margin-right: 2mm; border: 1px solid var(--ink); vertical-align: -.3mm; }
 }

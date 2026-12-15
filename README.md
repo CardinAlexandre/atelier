@@ -44,7 +44,7 @@ The tests do not only check known cases: they generate 200 random lists, and saw
 - [x] Order of the cuts, step by step
 - [ ] Edge banding: remove its thickness from the parts
 - [ ] Several panel sizes, and reuse of offcuts
-- [ ] PDF export for the workshop
+- [x] Sheet to print or save as PDF, with a box to tick for each cut
 - [x] `docker compose up`
 - [x] [Online demo](https://atelier.cardinalexandre.fr)
 

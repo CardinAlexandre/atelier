@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import type { CutStep } from './api'
 import { useTexts } from './texts'
 
@@ -24,9 +25,28 @@ function summarize(cuts: CutStep['cuts'], format: Props['format'], offcut: strin
 
 export function CutList({ steps, trim, selected, onSelect, format, open }: Props) {
   const t = useTexts()
+  const details = useRef<HTMLDetailsElement>(null)
+
+  // On paper, every step must be visible, even if the list is closed on screen
+  useEffect(() => {
+    let wasOpen = open
+    const before = () => {
+      wasOpen = details.current!.open
+      details.current!.open = true
+    }
+    const after = () => {
+      details.current!.open = wasOpen
+    }
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => {
+      window.removeEventListener('beforeprint', before)
+      window.removeEventListener('afterprint', after)
+    }
+  }, [open])
 
   return (
-    <details className="cuts" open={open}>
+    <details ref={details} className="cuts" open={open}>
       <summary>{t.cutsTitle(steps.length + (trim > 0 ? 1 : 0))}</summary>
       <ol>
         {trim > 0 && <li className="cuts__trim">{t.trimStep(format(trim))}</li>}
