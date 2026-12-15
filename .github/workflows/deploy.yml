@@ -12,6 +12,9 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment:
+      name: demo
+      url: https://atelier.cardinalexandre.fr
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
